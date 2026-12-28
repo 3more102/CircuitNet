@@ -29,11 +29,12 @@ def resize_cv2(input):
     return output
 
 def std(input):
-    if input.max() == 0:
-        return input
-    else:
-        result = (input-input.min()) / (input.max()-input.min())
-        return result
+    """Min-max normalize an array, mapping constant arrays to zero."""
+    minimum = input.min()
+    maximum = input.max()
+    if maximum == minimum:
+        return np.zeros_like(input)
+    return (input - minimum) / (maximum - minimum)
 
 def save_npy(out_list, save_path, name):
     output = np.array(out_list)
