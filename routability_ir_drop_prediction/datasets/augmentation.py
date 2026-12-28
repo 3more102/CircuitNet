@@ -40,7 +40,7 @@ class Rotation:
         rotate = np.random.random() < self.rotate_ratio
 
         if rotate:
-            rotate_angle = self.direction[int(np.random.random()/(10.0/3.0))+1]
+            rotate_angle = np.random.choice(self.direction[1:])
             for key in self.keys:
                 if isinstance(results[key], list):
                     for v in results[key]:
