@@ -45,11 +45,13 @@ def divide_list(list, n):
         yield list[i:i + n]
 
 def pack_data(args, name_list, read_feature_list, read_label_list, save_path):
-    os.system("mkdir -p %s " % (save_path))
+    # Use path APIs rather than shell splitting, so output paths containing
+    # spaces are not accidentally treated as several directories.
+    os.makedirs(save_path, exist_ok=True)
     feature_save_path = os.path.join(args.save_path, args.task, 'feature')
-    os.system("mkdir -p %s " % (feature_save_path))
+    os.makedirs(feature_save_path, exist_ok=True)
     label_save_path = os.path.join(args.save_path, args.task, 'label')
-    os.system("mkdir -p %s " % (label_save_path))
+    os.makedirs(label_save_path, exist_ok=True)
 
     for name in name_list:
         out_feature_list = []
