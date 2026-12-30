@@ -6,15 +6,34 @@ from src.util import divide_n
 from src.read import ReadInnovusOutput, read_lef, read_lef_pin_map
 
 
+def _positive_int(value):
+    try:
+        number = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("expected a positive integer") from exc
+    if number <= 0:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return number
+
+
+def _parse_debug(value):
+    normalized = value.lower()
+    if normalized in ("true", "1", "yes", "on"):
+        return True
+    if normalized in ("false", "0", "no", "off"):
+        return False
+    raise argparse.ArgumentTypeError("expected a boolean value (true/false)")
+
+
 class Paraser(object):
     def __init__(self) -> None:
         self.parser = argparse.ArgumentParser()
         self.parser.add_argument('--data_root', default='./data', help='the parent dir of innovus workspace')
-        self.parser.add_argument('--lef_path', default=['./LEF/circuitnet.lef'], help='path to LEF files')
-        self.parser.add_argument('--unit', default=2000, help='unit defined in the begining of DEF')
+        self.parser.add_argument('--lef_path', nargs='+', default=['./LEF/circuitnet.lef'], help='one or more paths to LEF files')
+        self.parser.add_argument('--unit', type=_positive_int, default=2000, help='unit defined in the begining of DEF')
         self.parser.add_argument('--save_path', default='./out', help='save path')
-        self.parser.add_argument('--process_capacity', default=10, help='multi process setting, number of files for each process, determine number of process')
-        self.parser.add_argument('--debug', default=False, help='disable multi process to use pdb')
+        self.parser.add_argument('--process_capacity', type=_positive_int, default=10, help='positive number of worker groups')
+        self.parser.add_argument('--debug', nargs='?', const=True, type=_parse_debug, default=False, help='disable multiprocessing (flag or explicit true/false)')
 
         # We give route def in place_def_name argument for simple. 
         # But users should provide place DEF here, due to the difference in place and route DEF from possible optDesign.
@@ -58,7 +77,7 @@ if __name__ == '__main__':
     nlist = divide_n(read_list, arg.process_capacity) 
 
     if arg.debug:
-        read(read_list, arg, lef_dic)
+        read(read_list, arg, lef_dic, lef_dic_jnet)
     else:
         process = []
         for divided_list in nlist:

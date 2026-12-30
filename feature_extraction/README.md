@@ -82,3 +82,15 @@ python vis.py
 ```
 
 The results are in ./images
+
+### Command-line options
+
+The feature extraction CLI accepts explicit LEF paths and integer configuration:
+
+```sh
+python process_data.py --lef_path ./LEF/a.lef ./LEF/b.lef --unit 2000 --process_capacity 4 --data_root ./data --save_path ./out
+```
+
+Use `--debug` for a single-process run (or explicit `--debug true` /
+`--debug false`; `1` and `0` are also accepted). The default is
+multiprocessing. Unit and worker group count must be positive integers.
