@@ -41,14 +41,12 @@ def my_range(start, end):
 
 def save(root_path, dir_name, save_name, data):
     save_path = os.path.join(root_path, dir_name, save_name)
-    if not os.path.exists(os.path.dirname(save_path)):
-        os.makedirs(os.path.dirname(save_path))
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
     np.save(save_path, data)
 
 def save_npz(root_path, dir_name, save_name, data):
     save_path = os.path.join(root_path, dir_name, save_name)
-    if not os.path.exists(os.path.dirname(save_path)):
-        os.makedirs(os.path.dirname(save_path))
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
     np.savez_compressed(save_path, data)
 
 def divide_list(list, n):
