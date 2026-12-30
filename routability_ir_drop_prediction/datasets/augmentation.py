@@ -43,8 +43,10 @@ class Rotation:
             rotate_angle = self.direction[int(np.random.random()/(10.0/3.0))+1]
             for key in self.keys:
                 if isinstance(results[key], list):
-                    for v in results[key]:
-                        results[key] = np.ascontiguousarray(np.rot90(v, rotate_angle, axes=self.axis[key]))
+                    results[key] = [
+                        np.ascontiguousarray(np.rot90(v, rotate_angle, axes=self.axis[key]))
+                        for v in results[key]
+                    ]
                 else:
                     results[key] = np.ascontiguousarray(np.rot90(results[key], rotate_angle, axes=self.axis[key]))
 
