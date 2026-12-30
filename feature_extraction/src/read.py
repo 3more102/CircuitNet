@@ -19,9 +19,11 @@ def read_lef(path, lef_dict, unit):
         rect_list_right = []
         rect_list_upper = []
         READ_MACRO = False
+        READ_PIN = False
         for line in read_file:
             if line.lstrip().startswith('MACRO'):
                 READ_MACRO = True
+                READ_PIN = False
                 cell_name = line.split()[1]
                 lef_dict[cell_name] = {}
                 lef_dict[cell_name]['pin'] = {}
@@ -34,16 +36,17 @@ def read_lef(path, lef_dict, unit):
 
                 elif line.lstrip().startswith('PIN'):
                     pin_name = line.split()[1]
+                    READ_PIN = True
 
 
-                elif line.lstrip().startswith('RECT'):
+                elif READ_PIN and line.lstrip().startswith('RECT'):
                     l = line.split()
                     rect_list_left.append(float(l[1]))
                     rect_list_lower.append(float(l[2]))
                     rect_list_right.append(float(l[3]))
                     rect_list_upper.append(float(l[4]))
                 
-                elif line.lstrip().startswith('END %s\n' % pin_name):
+                elif READ_PIN and line.split() == ['END', pin_name]:
                     rect_left = min(rect_list_left) * unit
                     rect_lower = min(rect_list_lower) * unit
                     rect_right = max(rect_list_right) * unit
@@ -53,6 +56,10 @@ def read_lef(path, lef_dict, unit):
                     rect_list_lower = []
                     rect_list_right = []
                     rect_list_upper = []
+                    READ_PIN = False
+
+                elif line.split() == ['END', cell_name]:
+                    READ_MACRO = False
 
     return lef_dict
 
