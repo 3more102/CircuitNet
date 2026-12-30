@@ -152,6 +152,15 @@ if __name__ == '__main__':
         p.start()
     for p in process:
         p.join()
+    failed = [
+        f"worker {index} (exit {p.exitcode})"
+        for index, p in enumerate(process) if p.exitcode != 0
+    ]
+    if failed:
+        raise SystemExit(
+            "training-set worker failure: " + ", ".join(failed)
+            + "; partial outputs may exist"
+        )
 
 
     
